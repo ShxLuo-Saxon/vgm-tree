@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VGM-Tree Explorer</title>
+<meta name="description" content="Browse the structure annotations of VGM-Tree: 4,845 pieces of video game music arranged for piano, each labelled as a tree of units and segments.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6v7M7 13h18M7 13v8M25 13v8M16 13v8' stroke='%238c8c8c' stroke-width='2' fill='none'/%3E%3Crect x='3' y='21' width='8' height='7' rx='1.5' fill='%233A5A9E'/%3E%3Crect x='12' y='21' width='8' height='7' rx='1.5' fill='%23C4761F'/%3E%3Crect x='21' y='21' width='8' height='7' rx='1.5' fill='%233A5A9E'/%3E%3Ccircle cx='16' cy='5' r='3.2' fill='%23DDE4F1' stroke='%233A5A9E' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=20261213g">
+</head>
+<body>
+<header class="top">
+  <h1 class="brand"><a href="#" id="homeLink">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8.5v4.5M7 13h18M7 13v8M25 13v8M16 13v8" stroke="#8c8c8c" stroke-width="2" fill="none"/><rect x="3" y="21" width="8" height="7" rx="1.5" fill="#3A5A9E"/><rect x="12" y="21" width="8" height="7" rx="1.5" fill="#C4761F"/><rect x="21" y="21" width="8" height="7" rx="1.5" fill="#3A5A9E"/><circle cx="16" cy="5" r="3.2" fill="#DDE4F1" stroke="#3A5A9E" stroke-width="1.5"/></svg>
+    <span class="name">VGM-Tree</span>
+  </a></h1>
+  <p class="tagline">Structure annotations of video game music arranged for piano</p>
+  <nav class="toplinks" aria-label="Page">
+    <a href="#" id="aboutLink">About the labels</a>
+    <button type="button" id="toggleList" aria-pressed="false">Hide list</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <aside class="side" aria-label="Find a piece">
+    <label class="lbl" for="q">Search by title, game or series</label>
+    <input id="q" class="search" type="search" placeholder="e.g. Zelda, Gerudo, Mario Kart" autocomplete="off" spellcheck="false">
+    <div class="filters" role="group" aria-label="Which pieces">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="chip" data-filter="pool" aria-pressed="false" title="482 pieces, each labelled by two experts">Expert</button>
+      <button type="button" class="chip" data-filter="scaleup" aria-pressed="false" title="4,363 pieces labelled by Claude Opus 5.5">Scale-up</button>
+    </div>
+    <p class="count" id="count" aria-live="polite">Loading the dataset&hellip;</p>
+    <ol class="results" id="results"></ol>
+    <div class="side-foot">
+      <button type="button" class="btn" id="random">Random piece</button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <section class="home" id="home" aria-labelledby="homeTitle">
+      <h2 id="homeTitle">Explore the dataset</h2>
+      <p class="lead" id="homeLead">VGM-Tree describes the form of video game music arranged for piano by the NinSheetMusic community. Each piece has a tree: units of a few bars at the bottom, grouped step by step into larger segments up to the whole piece.</p>
+      <div class="stats" id="stats"></div>
+      <h3>Try a piece</h3>
+      <div class="cards" id="featured"></div>
+      <h3>Series</h3>
+      <div class="chips" id="series"></div>
+      <h3 id="about">How to read a tree</h3>
+      <div class="explain">
+        <div>
+          <p>A <b>unit</b> is a short span of a few bars. Its <b>letter</b> names its melodic material: units with the same letter share material, and letters run a, b, c, &hellip; in the order the material first appears.</p>
+          <p>A <b>segment</b> groups neighbouring units or segments. Its <b>function</b> says what it does inside the segment above it. The <b>depth</b> counts the steps down from the whole piece.</p>
+          <p><b>Bars</b> chooses how the bars are numbered. <b>Sheet</b>, the default, gives the numbers printed on the NinSheetMusic sheet that the page links to. <b>Written out</b> numbers the bars as the piece is heard: repeats are written out, except the <b>game loop</b>, which the game repeats and which appears once, and a piece cut from a longer sheet starts again from 1. On the sheet, a number is bold where the numbering jumps back to a repeat, and a jump inside a part shows only as a faint tick with a small grey number in brackets below; point at it to read what the sheet does there. The sheet&rsquo;s numbers come from matching each bar&rsquo;s notes to the bars of the sheet; a few bars edited in preprocessing have none. Most pieces repeat nothing on their sheet, so both numberings agree and the switch is off. Tips give both. Bar 0 is a pickup.</p>
+          <p>Some sheets hold more than one cue: several tracks, or versions of one track (day and night, rain and snow). Such a sheet is cut into pieces, numbered after the sheet (2392-1, 2392-2, &hellip;), and each piece is labelled on its own. Its page then shows only its part of the sheet, and an amber tag under the title says which bars of the sheet those are; the Piece card says what the part is.</p>
+          <p>The 482 pieces of the <b>expert pool</b> (the paper&rsquo;s pool) were labelled by two experts each; the 4,363 pieces of the <b>scale-up pool</b> by the model Claude Opus 5.5, under the same rules. On the 431 pieces of the test and stability sets, the page also shows the labels of two models, Claude Opus 5.5 and GPT Sol 6.1, from the benchmark runs the paper scores against the experts.</p>
+        </div>
+        <div>
+          <dl id="functionKey"></dl>
+          <p style="margin-top:12px">The core functions (it, mi, en) carry the idea; the framing functions (pr, po, tr) prepare, follow or connect it.</p>
+          <p><b>Framework: Convention</b> writes the framing functions with the usual section names, in the chart and in the legend, in codes of two letters: <b>in</b> (intro) and <b>ou</b> (outro) for a pr or po of the whole piece, and <b>li</b> (lead-in) and <b>cd</b> (codetta, a small coda that closes one idea) for a pr or po inside it. A tr keeps its code, since transition is already the usual name. The core functions keep their codes too: names such as verse and chorus say what a section is, not what it does in its group, so no function matches them.</p>
+        </div>
+        <div>
+          <p><b>Highlight</b>: with <b>None</b>, every unit has the colour of its letter. <b>Themes</b> keeps colour only on the units whose letter returns in the core of the piece&rsquo;s body; framing material and material heard once turn grey. It works at every level: when a level is chosen, a segment keeps its colour if the unit that gives it its letter does.</p>
+          <p><b>Level</b> first chooses <b>Height</b> or <b>Depth</b>, then one level. The finest level (height 1, or the deepest depth) is the whole tree, which a piece opens on. The choice also sets the chart&rsquo;s rows: by depth, each segment stands on the row of its depth, as in the paper&rsquo;s Figure 1; by height, on the row of its height, so the segments of one height share a row. A level by <b>height</b> counts up from the units: 1 is the units, 2 the groups one level up, and so on; across the dataset, heights 1, 2 and 3 run a median 4, 8 and 16 bars (the dataset&rsquo;s flat view). A level by <b>depth</b> counts down from the whole piece; where a branch stops higher up, its last segment stands in. Below the whole piece, a tree has as many levels by height as by depth. The chart then cuts the tree at that level: the level&rsquo;s segments stand at the bottom, each with the letter it inherits, renamed in order of first appearance (a, b, c, ...) as the units&rsquo; letters are, and the levels above show how they group; nothing below the level is drawn. The bottom row, <b>parts</b>, holds the units of the whole tree, or the segments of the chosen level.</p>
+          <p>Every view is computed from the label files with the dataset&rsquo;s Python loader; this page only draws it.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="piece" id="piece" hidden aria-live="polite">
+      <div class="piece-head">
+        <div>
+          <p class="kicker" id="pKicker"></p>
+          <h2 id="pTitle"></h2>
+          <p class="game" id="pGame"></p>
+        </div>
+        <div class="facts" id="pFacts"></div>
+      </div>
+      <div class="chart-card">
+        <div class="toolbar">
+          <div class="tool" data-help="labels"><span class="cap">Labels</span><div class="seg" id="setSwitch" role="group" aria-label="Label set"></div></div>
+          <div class="tool" data-help="level"><span class="cap">Level</span><div class="ctl">
+            <div class="seg" id="bySwitch" role="group" aria-label="Count levels by"><button type="button" data-by="height">Height</button><button type="button" data-by="depth">Depth</button></div>
+            <div class="seg" id="levelSwitch" role="group" aria-label="Level of the tree"></div>
+          </div></div>
+          <div class="tool" data-help="mode"><span class="cap">Highlight</span><div class="seg" id="modeSwitch" role="group" aria-label="Highlight"><button type="button" data-mode="tree">None</button><button type="button" data-mode="theme">Themes</button></div></div>
+          <div class="tool" data-help="fw"><span class="cap">Framework</span><div class="seg" id="fwSwitch" role="group" aria-label="Names of the functions"><button type="button" data-fw="pimept">PIMEPT</button><button type="button" data-fw="convention">Convention</button></div></div>
+          <div class="tool" data-help="bars"><span class="cap">Bars</span><div class="seg" id="barSwitch" role="group" aria-label="Bar numbers"><button type="button" data-bars="sheet">Sheet</button><button type="button" data-bars="written">Written out</button></div></div>
+          <div class="tool zoom" data-help="zoom"><span class="cap">Zoom</span><div class="seg" role="group" aria-label="Zoom"><button type="button" id="zoomOut" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" id="zoomFit" data-z="fit">Fit</button><button type="button" id="zoomIn" data-z="in" aria-label="Zoom in">+</button></div></div>
+        </div>
+        <div class="chart-scroll" id="chartHost"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="info-grid">
+        <section class="card" aria-labelledby="metaTitle"><h3 id="metaTitle">Piece</h3><dl id="pMeta"></dl></section>
+        <section class="card" aria-labelledby="provTitle"><h3 id="provTitle">Labels</h3><dl id="pProv"></dl></section>
+      </div>
+      <details class="card">
+        <summary>Tree as text</summary>
+        <pre class="outline" id="pOutline"></pre>
+      </details>
+    </section>
+  </main>
+</div>
+
+<footer class="foot">
+  <span>VGM-Tree version 1.0. Labels and metadata: CC BY 4.0.</span>
+  <span>The scores are not on this site. Titles and arranger names credit the arrangers on NinSheetMusic and the games&rsquo; rights holders.</span>
+  <span>Paper and DOIs: to be added.</span>
+</footer>
+
+<div class="toolhelp" id="toolHelp" role="tooltip" hidden></div>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="app.js?v=20261213g"></script>
+</body>
+</html>
