@@ -13,7 +13,10 @@ functions and similarity letters, one level at a time.
 - The scores are not in this repository. Titles and arranger names credit the
   arrangers on NinSheetMusic and the games' rights holders. Each piece links to its
   sheet on NinSheetMusic.
-- Paper and dataset DOIs: to be added.
+- Dataset on Zenodo: labels, metadata and code at https://doi.org/10.5281/zenodo.25202958
+  (open); scores at https://doi.org/10.5281/zenodo.25203059 (on request, for
+  non-commercial research).
+- Paper: submitted to TISMIR; preprint link to follow.
 
 ## Feedback
 
@@ -27,7 +30,7 @@ reviewed together for the next version of the dataset; version 1 stays as publis
 
 An arranger, NinSheetMusic, or a game's composer or publisher who wants a piece
 withdrawn writes to the contact given in the dataset's README and datasheet, section
-"Withdrawal", on Zenodo (DOI to be added), not through an issue here.
+"Withdrawal", on Zenodo (https://doi.org/10.5281/zenodo.25202958), not through an issue here.
 
 This repository holds only the static page. A script generates it from the
 project's working repository, so direct changes here are overwritten.
