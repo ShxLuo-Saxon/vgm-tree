@@ -186,6 +186,7 @@ main { padding: 22px 30px 40px; min-width: 0; }
 }
 .piece-head .feedback:hover { border-color: var(--slate); background: var(--slate-wash); }
 .piece-head .feedback svg { width: 14px; height: 14px; }
+.feedback-note { margin: 6px 0 0; font-size: 13px; color: var(--slate-dark); max-width: 34ch; text-align: right; }
 /* The toolbar is the chart card's header: a caption above each switch; hover a group for its help (.toolhelp). */
 .toolbar {
   display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 22px;

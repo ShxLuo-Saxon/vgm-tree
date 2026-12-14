@@ -59,9 +59,10 @@ body:
     attributes:
       label: Your reading (optional)
       description: >-
-        On the piece's page, open "Tree as text" and press "Copy as indented text". Paste it here and change the
-        lines you read differently; you may delete the lines you leave unchanged. One line per segment: function,
-        bars, and for a unit its letter; two more spaces of indent for each level down.
+        The feedback link fills in the tree you were looking at; for a long tree it copies the tree instead, so
+        paste it here (Ctrl+V). Change the lines you read differently; you may delete the lines you leave
+        unchanged. One line per segment: function, bars, and for a unit its letter; two more spaces of indent
+        for each level down.
       placeholder: |
         it 5-20
           pr 5-8 b

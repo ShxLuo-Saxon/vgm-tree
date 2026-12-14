@@ -473,20 +473,37 @@
   // Visitor feedback: a new issue in the public repository, from the form .github/ISSUE_TEMPLATE/piece-feedback.yml
   // (source: site/explorer-github/), with the piece and the label set on screen filled in (log 2026-12-14 (cont. 4)).
   const FEEDBACK_URL = 'https://github.com/ShxLuo-Saxon/vgm-tree/issues/new';
-  function feedbackUrl(row, setLabel) {
+  // The tree goes into the link too ("Your reading", own_labels) when the link stays short enough: GitHub opened
+  // links of 6,000 characters and failed at 7,000 (tested 2026-12-14). A longer tree is copied to the clipboard instead.
+  const FEEDBACK_MAX = 5500;
+  function feedbackUrl(row, setLabel, tree) {
     const p = new URLSearchParams();
     p.set('template', 'piece-feedback.yml');
     p.set('title', 'Feedback: ' + row.id + ' ' + row.title);
     p.set('piece_id', row.id);
     p.set('piece_title', row.title);
     p.set('labels_shown', setLabel);
-    return FEEDBACK_URL + '?' + p.toString();
+    const short = FEEDBACK_URL + '?' + p.toString();
+    if (tree) {
+      p.set('own_labels', tree);
+      const full = FEEDBACK_URL + '?' + p.toString();
+      if (full.length <= FEEDBACK_MAX) return { url: full, filled: true };
+    }
+    return { url: short, filled: false };
+  }
+  function updateFeedback() {
+    const row = S.byId.get(S.id);
+    if (!row || !S.entry || !S.entry.ls[S.set]) return null;
+    const f = feedbackUrl(row, setName(S.set, S.entry.ls[S.set].p), S.copyText);
+    $('pFeedback').href = f.url;
+    $('feedbackNote').hidden = true;
+    return f;
   }
   function renderPiece() {
     const row = S.byId.get(S.id);
     const e = S.entry;
     renderHead(row, e);
-    $('pFeedback').href = feedbackUrl(row, setName(S.set, e.ls[S.set].p));
+    updateFeedback();
     $('setSwitch').innerHTML = Object.keys(e.ls).map((ls) => '<button type="button" data-set="' + esc(ls) + '"'
       + (MODEL_SETS.has(ls) ? ' class="model"' : '') + ' aria-pressed="' + (ls === S.set) + '">'
       + esc(setName(ls, e.ls[ls].p)) + '</button>').join('');
@@ -819,6 +836,7 @@
     renderLegend(tree, theme, loop, lvRows ? leavesOf(shown).map((n) => [n.a, n.b, n.l, theme.has(n.lu != null ? n.lu : n.a)]) : null, themeOn);
     $('pOutline').textContent = outlineText(tree);
     S.copyText = copyText(tree, row);
+    updateFeedback();   // the link carries this tree (and bar numbering) where it fits
     if ($('copyBox')) $('copyBox').hidden = true;   // a copy of another tree or bar numbering
     $('copyNote').textContent = 'For feedback: paste it into the form and change the lines you read differently.';
   }
@@ -1049,6 +1067,19 @@
       replaceHash();
       $q.focus();
     }
+  });
+  // A tree too long for the link is copied on the click that opens the form, so the visitor only pastes it.
+  $('pFeedback').addEventListener('click', () => {
+    const f = updateFeedback();
+    if (!f || f.filled || !S.copyText) return;
+    const note = $('feedbackNote');
+    const done = (ok) => {
+      note.textContent = ok ? 'This tree is too long for the link, so it was copied: paste it into “Your reading” (Ctrl+V or ⌘V).'
+        : 'This tree is too long for the link: copy it with “Copy as indented text” under “Tree as text”.';
+      note.hidden = false;
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(S.copyText).then(() => done(true), () => done(false));
+    else done(false);
   });
   $('copyTree').addEventListener('click', async () => {
     const note = $('copyNote');
