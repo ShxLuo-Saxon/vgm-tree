@@ -1,0 +1,74 @@
+name: Feedback on a piece
+description: Ask about a piece's labels, give your own reading, or report a label you think is wrong.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for looking closely at a piece. The explorer fills in the first three fields when you open this form from a piece's page.
+
+        We answer questions here. Different readings and reported errors are collected and reviewed together for the next version of the dataset; the labels of version 1 stay as published.
+  - type: input
+    id: piece_id
+    attributes:
+      label: Piece id
+      description: The sheet number of the piece, as on its page (for example 4005 or 2392-1).
+    validations:
+      required: true
+  - type: input
+    id: piece_title
+    attributes:
+      label: Piece title
+    validations:
+      required: true
+  - type: input
+    id: labels_shown
+    attributes:
+      label: Labels you were looking at
+      description: The label set chosen under Labels on the piece's page (for example Expert 1 or Claude Opus 5.5).
+    validations:
+      required: true
+  - type: input
+    id: bars
+    attributes:
+      label: Bars
+      description: The bars you mean, as the page numbers them, and which numbering (Sheet or Written out). Leave empty if you mean the whole piece.
+      placeholder: "bars 9-16 (Sheet)"
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Question
+        - A different reading
+        - Labelled wrong
+    validations:
+      required: true
+  - type: textarea
+    id: explanation
+    attributes:
+      label: Explanation
+      description: What you hear or see in the music, and what you ask or suggest.
+    validations:
+      required: true
+  - type: textarea
+    id: own_labels
+    attributes:
+      label: Your reading (optional)
+      description: >-
+        On the piece's page, open "Tree as text" and press "Copy as indented text". Paste it here and change the
+        lines you read differently; you may delete the lines you leave unchanged. One line per segment: function,
+        bars, and for a unit its letter; two more spaces of indent for each level down.
+      placeholder: |
+        it 5-20
+          pr 5-8 b
+          it 9-16
+            it 9-12 b
+            en 13-16 b
+          en 17-20 c
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,48 @@
+# Adds a label for the type a visitor chose in the piece-feedback form.
+# An issue form can only add fixed labels, so the type's label comes from here.
+# The script reads the issue text as data only; it never runs it.
+name: Label feedback by type
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // The form's own label, 'feedback', applies only if it exists; this job creates it on first use.
+            const FORM = { name: 'feedback', color: 'c5def5', description: 'Sent with the piece-feedback form' };
+            const TYPES = {
+              'Question': { name: 'question', color: '1d76db', description: 'A question about the labels' },
+              'A different reading': { name: 'different reading', color: '0e8a16', description: 'Another reading of the music; reviewed for the next version' },
+              'Labelled wrong': { name: 'labelled wrong', color: 'd93f0b', description: 'A label reported as wrong; reviewed for the next version' },
+            };
+            const body = context.payload.issue.body || '';
+            if (!/^### Piece id\s*$/m.test(body)) return;   // not sent with the form
+            const m = body.match(/^### Type\s*\n+([^\n]+)/m);
+            const type = m ? TYPES[m[1].trim()] : null;
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            const ensure = async (label) => {
+              try {
+                await github.rest.issues.getLabel({ ...repo, name: label.name });
+              } catch (e) {
+                if (e.status !== 404) throw e;
+                await github.rest.issues.createLabel({ ...repo, ...label });
+              }
+            };
+            const issue_number = context.payload.issue.number;
+            const add = [FORM.name];
+            await ensure(FORM);
+            if (type) {
+              await ensure(type);
+              add.push(type.name);
+              const others = Object.values(TYPES).map((t) => t.name).filter((n) => n !== type.name);
+              for (const l of context.payload.issue.labels) {
+                if (others.includes(l.name)) await github.rest.issues.removeLabel({ ...repo, issue_number, name: l.name });
+              }
+            }
+            await github.rest.issues.addLabels({ ...repo, issue_number, labels: add });

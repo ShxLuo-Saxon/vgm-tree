@@ -15,6 +15,7 @@
     tr: ['transition', 'connects its parent to the segment after the parent'],
   };
   const CORE = new Set(['it', 'mi', 'en']);
+  const FUNC_RULE = { it: '3.1', mi: '3.2', en: '3.3', pr: '3.4', po: '3.5', tr: '3.6' };   // each function's rule
   // Conventional names of the framing functions, as [code, name], by place: a pr or po that is a child of the whole
   // piece (depth 1) is by rule its introduction or coda (rules 3.4(a), 3.5(a), 3.8(b)); a pr inside the body
   // is a lead-in (rule 3.4, note), a po inside it a codetta, the small coda that closes one idea (author
@@ -57,7 +58,7 @@
     tips: [], drawnWidth: 0,
   };
   const $ = (id) => document.getElementById(id);
-  const $q = $('q'), $results = $('results'), $count = $('count'), $home = $('home'), $piece = $('piece');
+  const $q = $('q'), $results = $('results'), $count = $('count'), $home = $('home'), $piece = $('piece'), $rules = $('rules');
   const $chartHost = $('chartHost'), $tip = $('tip');
 
   // ---------- helpers
@@ -137,6 +138,7 @@
   window.VGMT = {
     index(d) { onIndex(d); },
     shard(n, d) { S.shards[n] = d; },
+    rules(d) { S.rules = d; },
   };
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -266,7 +268,7 @@
   // level: all or a number)
   function readHash() {
     const p = new URLSearchParams(location.hash.replace(/^#/, ''));
-    return { id: p.get('id'), set: p.get('set'), view: p.get('view'), by: p.get('by'), level: p.get('level'), fw: p.get('fw'), bars: p.get('bars'), names: p.get('names'), flat: p.get('flat'), q: p.get('q') };
+    return { id: p.get('id'), set: p.get('set'), view: p.get('view'), by: p.get('by'), level: p.get('level'), fw: p.get('fw'), bars: p.get('bars'), names: p.get('names'), flat: p.get('flat'), q: p.get('q'), rules: p.get('rules') };
   }
   function hashNow() {
     const p = new URLSearchParams();
@@ -316,7 +318,8 @@
     S.level = old ? old[2] : /^[1-9][0-9]?$/.test(lv) ? lv : 'all';
     S.fw = h.fw === 'convention' || h.names === 'common' ? 'convention' : 'pimept';   // older links say names=common
     S.bars = h.bars === 'written' ? 'written' : 'sheet';
-    if (h.id && S.byId.has(h.id)) openPiece(h.id, h.set);
+    if (h.rules !== null) showRules(h.rules);   // #rules, or #rules=3.8 for one rule
+    else if (h.id && S.byId.has(h.id)) openPiece(h.id, h.set);
     else if (h.id) showMessage('No piece with id \u201c' + h.id + '\u201d in this version of the dataset.');
     else showHome();
   }
@@ -346,13 +349,15 @@
     $('series').innerHTML = S.idx.topSeries.map(([name, n]) => '<button type="button" class="chip" data-series="'
       + esc(name) + '">' + esc(name) + '<b>' + fmt(n) + '</b></button>').join('');
     $('functionKey').innerHTML = Object.keys(FUNCS).map((f) => '<dt><span class="kpill ' + (CORE.has(f) ? 'pc' : 'pf')
-      + '">' + f + '</span></dt><dd><b>' + FUNCS[f][0] + '</b>: ' + esc(FUNCS[f][1]) + '</dd>').join('');
+      + '">' + f + '</span></dt><dd><b>' + FUNCS[f][0] + '</b>: ' + esc(FUNCS[f][1])
+      + ' <a class="rule-ref" href="#rules=' + FUNC_RULE[f] + '">rule ' + FUNC_RULE[f] + '</a></dd>').join('');
   }
   function showHome() {
     S.id = null;
     S.entry = null;
     S.req++;
     $piece.hidden = true;
+    $rules.hidden = true;
     $home.hidden = false;
     document.title = 'VGM-Tree Explorer';
     markCurrent();
@@ -362,12 +367,57 @@
     $count.textContent = text;
   }
 
+  // ---------- the annotation rules (data/rules.js: the record's rules file, word for word, as HTML)
+  function showRules(num) {
+    S.id = null;
+    S.entry = null;
+    S.req++;
+    $home.hidden = true;
+    $piece.hidden = true;
+    $rules.hidden = false;
+    document.title = 'Annotation rules – VGM-Tree Explorer';
+    markCurrent();
+    const ready = S.rules ? Promise.resolve() : loadScript('data/rules.js?v=' + encodeURIComponent(S.idx.built));
+    ready.then(() => {
+      if (!S.rules) throw new Error('The rules file is empty');
+      renderRules();
+      focusRule(num);
+    }).catch((e) => {
+      $('rulesBody').innerHTML = '<p class="msg">' + esc(e.message) + '. Build the data with <code>py scripts/site/build_explorer.py</code>.</p>';
+    });
+  }
+  function renderRules() {
+    const body = $('rulesBody');
+    if (body.dataset.done) return;
+    const r = S.rules;
+    $('rulesLead').innerHTML = 'Every label file of VGM-Tree follows these rules, and the models read them word for word'
+      + ' in their prompt. This is the full text of <code>' + esc(r.file) + '</code> in the dataset release ('
+      + fmt(r.words) + ' words, ' + r.rules.length + ' numbered rules). A well-formedness rule (WFR) says what a valid'
+      + ' annotation must be; a preference rule (PR) says which valid reading to prefer. A link to one rule ends in'
+      + ' <code>#rules=3.8</code>.';
+    $('rulesToc').innerHTML = r.rules.map(([n, name]) => '<a href="#rules=' + esc(n) + '"><b>' + esc(n) + '</b> '
+      + esc(name) + '</a>').join('');
+    body.innerHTML = r.html;
+    body.dataset.done = '1';
+  }
+  function focusRule(num) {
+    for (const el of $rules.querySelectorAll('.hit')) el.classList.remove('hit');
+    const el = num ? document.getElementById('rule-' + num) : null;
+    if (el) {
+      el.classList.add('hit');
+      el.scrollIntoView({ block: 'start' });
+    } else {
+      $rules.scrollIntoView({ block: 'start' });
+    }
+  }
+
   // ---------- one piece
   async function openPiece(id, set) {
     const token = ++S.req;
     const row = S.byId.get(id);
     if (S.id !== id) S.zoom = null;
     $home.hidden = true;
+    $rules.hidden = true;
     $piece.hidden = false;
     renderHead(row, null);
     if (S.id !== id) { $chartHost.innerHTML = '<p class="msg">Loading\u2026</p>'; $('legend').innerHTML = ''; }
@@ -418,11 +468,25 @@
         + cut.role + '.') + '">only part of sheet ' + esc(m.cut_from) + (cut.bars ? ' \u00b7 bars ' + esc(cut.bars) : '') + '</span>');
     }
     $('pFacts').innerHTML = facts.join('');
+    $('pFeedback').hidden = !entry;   // shown once the labels are loaded: the link names the label set
+  }
+  // Visitor feedback: a new issue in the public repository, from the form .github/ISSUE_TEMPLATE/piece-feedback.yml
+  // (source: site/explorer-github/), with the piece and the label set on screen filled in (log 2026-12-14 (cont. 4)).
+  const FEEDBACK_URL = 'https://github.com/ShxLuo-Saxon/vgm-tree/issues/new';
+  function feedbackUrl(row, setLabel) {
+    const p = new URLSearchParams();
+    p.set('template', 'piece-feedback.yml');
+    p.set('title', 'Feedback: ' + row.id + ' ' + row.title);
+    p.set('piece_id', row.id);
+    p.set('piece_title', row.title);
+    p.set('labels_shown', setLabel);
+    return FEEDBACK_URL + '?' + p.toString();
   }
   function renderPiece() {
     const row = S.byId.get(S.id);
     const e = S.entry;
     renderHead(row, e);
+    $('pFeedback').href = feedbackUrl(row, setName(S.set, e.ls[S.set].p));
     $('setSwitch').innerHTML = Object.keys(e.ls).map((ls) => '<button type="button" data-set="' + esc(ls) + '"'
       + (MODEL_SETS.has(ls) ? ' class="model"' : '') + ' aria-pressed="' + (ls === S.set) + '">'
       + esc(setName(ls, e.ls[ls].p)) + '</button>').join('');
@@ -754,6 +818,9 @@
     S.geom = { X: X };
     renderLegend(tree, theme, loop, lvRows ? leavesOf(shown).map((n) => [n.a, n.b, n.l, theme.has(n.lu != null ? n.lu : n.a)]) : null, themeOn);
     $('pOutline').textContent = outlineText(tree);
+    S.copyText = copyText(tree, row);
+    if ($('copyBox')) $('copyBox').hidden = true;   // a copy of another tree or bar numbering
+    $('copyNote').textContent = 'For feedback: paste it into the form and change the lines you read differently.';
   }
 
   // The legend's functions as [shown code, function, name, title]: the six codes, or under Framework: Convention
@@ -796,10 +863,26 @@
 
   // The bars column follows the Bars switch, as the chart's axis does: on the sheet, a segment that crosses a repeat
   // lists its runs (9\u201312, 9\u201312); the length column always counts the bars as heard.
+  function barSpan(n) {
+    return onSheet() ? sheetRuns(n.a, n.b).replace(/^bars? /, '') : n.a === n.b ? String(n.a) : n.a + '\u2013' + n.b;
+  }
+  // The tree for a visitor to copy into the feedback form and edit: indentation instead of the outline's lines, which
+  // are hard to type (author, 2026-12-14). One line per segment: function and bars; a unit also gives its letter.
+  function copyText(tree, row) {
+    const lines = ['# VGM-Tree ' + row.id + ' ' + row.title + ', labels: ' + setName(S.set, S.entry.ls[S.set].p)
+      + ', ' + (onSheet() ? 'bars on the sheet' : 'bars written out'),
+      '# One line per segment: function, bars; a unit also gives its letter. Indent two spaces per level.'];
+    function walk(n, indent) {
+      lines.push(indent + n.f + ' ' + barSpan(n).replace(/\u2013/g, '-') + (n.kids.length ? '' : ' ' + n.l));
+      for (const k of n.kids) walk(k, indent + '  ');
+    }
+    tree.kids.forEach((k) => walk(k, ''));
+    return lines.join('\n');
+  }
   function outlineText(tree) {
     const rows = [];
     const sheet = onSheet();
-    const span = (n) => (sheet ? sheetRuns(n.a, n.b).replace(/^bars? /, '') : n.a === n.b ? String(n.a) : n.a + '\u2013' + n.b);
+    const span = barSpan;
     function walk(n, prefix, below) {
       rows.push([prefix + n.f, span(n), String(n.b - n.a + 1), runs(lettersIn(tree, n))]);
       n.kids.forEach((k, i) => {
@@ -966,6 +1049,32 @@
       replaceHash();
       $q.focus();
     }
+  });
+  $('copyTree').addEventListener('click', async () => {
+    const note = $('copyNote');
+    const text = S.copyText || '';
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {
+      // No clipboard access: show the indented text in a box, selected, and try the older copy command.
+      let box = $('copyBox');
+      if (!box) {
+        box = document.createElement('textarea');
+        box.id = 'copyBox';
+        box.className = 'outline copy-box';
+        box.readOnly = true;
+        $('pOutline').before(box);
+      }
+      box.value = text;
+      box.rows = Math.min(16, text.split('\n').length);
+      box.hidden = false;
+      box.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    }
+    note.textContent = ok ? 'Copied. Paste it into the feedback form under “Your reading”.'
+      : 'Copy the selected text in the box below (Ctrl+C or ⌘C).';
   });
   $('setSwitch').addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-set]');

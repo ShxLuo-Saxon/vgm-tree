@@ -6,7 +6,7 @@
 <title>VGM-Tree Explorer</title>
 <meta name="description" content="Browse the structure annotations of VGM-Tree: 4,845 pieces of video game music arranged for piano, each labelled as a tree of units and segments.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 6v7M7 13h18M7 13v8M25 13v8M16 13v8' stroke='%238c8c8c' stroke-width='2' fill='none'/%3E%3Crect x='3' y='21' width='8' height='7' rx='1.5' fill='%233A5A9E'/%3E%3Crect x='12' y='21' width='8' height='7' rx='1.5' fill='%23C4761F'/%3E%3Crect x='21' y='21' width='8' height='7' rx='1.5' fill='%233A5A9E'/%3E%3Ccircle cx='16' cy='5' r='3.2' fill='%23DDE4F1' stroke='%233A5A9E' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=20261213g">
+<link rel="stylesheet" href="style.css?v=20261214g">
 </head>
 <body>
 <header class="top">
@@ -17,6 +17,7 @@
   <p class="tagline">Structure annotations of video game music arranged for piano</p>
   <nav class="toplinks" aria-label="Page">
     <a href="#" id="aboutLink">About the labels</a>
+    <a href="#rules" id="rulesLink">Rules</a>
     <button type="button" id="toggleList" aria-pressed="false">Hide list</button>
   </nav>
 </header>
@@ -58,6 +59,7 @@
         <div>
           <dl id="functionKey"></dl>
           <p style="margin-top:12px">The core functions (it, mi, en) carry the idea; the framing functions (pr, po, tr) prepare, follow or connect it.</p>
+          <p>Each function links to its rule. The <a href="#rules">Rules</a> page gives all the annotation rules in full.</p>
           <p><b>Framework: Convention</b> writes the framing functions with the usual section names, in the chart and in the legend, in codes of two letters: <b>in</b> (intro) and <b>ou</b> (outro) for a pr or po of the whole piece, and <b>li</b> (lead-in) and <b>cd</b> (codetta, a small coda that closes one idea) for a pr or po inside it. A tr keeps its code, since transition is already the usual name. The core functions keep their codes too: names such as verse and chorus say what a section is, not what it does in its group, so no function matches them.</p>
         </div>
         <div>
@@ -75,7 +77,11 @@
           <h2 id="pTitle"></h2>
           <p class="game" id="pGame"></p>
         </div>
-        <div class="facts" id="pFacts"></div>
+        <div class="head-side">
+          <div class="facts" id="pFacts"></div>
+          <a class="feedback" id="pFeedback" hidden target="_blank" rel="noopener"
+             title="Question or another reading? Opens a form on GitHub with this piece and these labels filled in (needs a GitHub account)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Feedback</a>
+        </div>
       </div>
       <div class="chart-card">
         <div class="toolbar">
@@ -96,22 +102,33 @@
         <section class="card" aria-labelledby="metaTitle"><h3 id="metaTitle">Piece</h3><dl id="pMeta"></dl></section>
         <section class="card" aria-labelledby="provTitle"><h3 id="provTitle">Labels</h3><dl id="pProv"></dl></section>
       </div>
-      <details class="card">
+      <details class="card" id="pText">
         <summary>Tree as text</summary>
+        <div class="copy-row">
+          <button type="button" class="btn" id="copyTree">Copy as indented text</button>
+          <span class="copy-note" id="copyNote">For feedback: paste it into the form and change the lines you read differently.</span>
+        </div>
         <pre class="outline" id="pOutline"></pre>
       </details>
+    </section>
+
+    <section class="rules" id="rules" hidden aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle">Annotation rules</h2>
+      <p class="lead" id="rulesLead"></p>
+      <nav class="rules-toc" id="rulesToc" aria-label="The numbered rules"></nav>
+      <div class="rules-body" id="rulesBody"><p class="msg">Loading the rules&hellip;</p></div>
     </section>
   </main>
 </div>
 
 <footer class="foot">
-  <span>VGM-Tree version 1.0. Labels and metadata: CC BY 4.0.</span>
+  <span>VGM-Tree version 1.0. Labels, metadata and rules: CC BY 4.0.</span>
   <span>The scores are not on this site. Titles and arranger names credit the arrangers on NinSheetMusic and the games&rsquo; rights holders.</span>
   <span>Paper and DOIs: to be added.</span>
 </footer>
 
 <div class="toolhelp" id="toolHelp" role="tooltip" hidden></div>
   <div class="tip" id="tip" role="tooltip" hidden></div>
-<script src="app.js?v=20261213g"></script>
+<script src="app.js?v=20261214g"></script>
 </body>
 </html>
